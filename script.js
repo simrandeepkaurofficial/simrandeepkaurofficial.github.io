@@ -1,36 +1,36 @@
-const menuButton = document.querySelector('.menu-toggle');
+const menuBtn = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav-links');
-
-menuButton?.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  menuButton.setAttribute('aria-expanded', String(open));
-});
-
-document.querySelectorAll('.nav-links a').forEach(link => {
-  link.addEventListener('click', () => {
-    nav.classList.remove('open');
-    menuButton?.setAttribute('aria-expanded', 'false');
+if (menuBtn && nav) {
+  menuBtn.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
   });
-});
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }));
+}
 
-const revealObserver = new IntersectionObserver((entries) => {
+const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      revealObserver.unobserve(entry.target);
+      entry.target.classList.add('in');
+      observer.unobserve(entry.target);
     }
   });
 }, { threshold: 0.12 });
 
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-const sections = [...document.querySelectorAll('main section[id]')];
-const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`));
-    }
+const workspace = document.querySelector('.workspace');
+if (workspace && window.matchMedia('(pointer:fine)').matches) {
+  workspace.addEventListener('mousemove', e => {
+    const r = workspace.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5;
+    const y = (e.clientY - r.top) / r.height - .5;
+    workspace.style.transform = `perspective(1000px) rotateY(${x * 2.2}deg) rotateX(${-y * 1.6}deg) translateY(-2px)`;
   });
-}, { rootMargin: '-35% 0px -55% 0px' });
-sections.forEach(section => sectionObserver.observe(section));
+  workspace.addEventListener('mouseleave', () => {
+    workspace.style.transform = 'perspective(1000px) rotateY(-1deg) rotateX(.5deg)';
+  });
+}
